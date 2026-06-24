@@ -3,25 +3,297 @@
 @tailwind utilities;
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* ——— palette ——— */
+  --void: #080808;
+  --void-lifted: #111111;
+  --stone: #f0eae0;
+  --stone-dim: #b8afa4;
+  --limestone: #c4a882;
+  --brass: #8c6a3a;
+  --brass-dark: #5c421f;
+  --mist: #555555;
+  --rule: #1e1e1e;
+  --overlay: rgba(8, 8, 8, 0.72);
+  --glow: rgba(196, 168, 130, 0.12);
+
+  /* ——— type scale ——— */
+  --text-2xs: 0.625rem;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 2.75rem;
+  --text-4xl: 4rem;
+  --text-5xl: 6vw;
+  --text-6xl: 9vw;
+  --text-7xl: 13vw;
+
+  /* ——— z scale ——— */
+  --z-base: 0;
+  --z-card: 10;
+  --z-sticky: 50;
+  --z-nav: 100;
+  --z-cursor: 200;
+  --z-loader: 300;
+  --z-modal: 400;
+
+  /* ——— easing ——— */
+  --ease-drama: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  border-radius: 0 !important;
+}
+
+html {
+  background: var(--void);
+  color: var(--stone);
+  scroll-behavior: auto;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--void);
+  color: var(--stone);
+  font-family: var(--font-body), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+/* ——— film-grain noise over everything ——— */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 250;
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 240px 240px;
+}
+
+/* ——— scrollbar ——— */
+::-webkit-scrollbar {
+  width: 3px;
+}
+::-webkit-scrollbar-track {
+  background: var(--void);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--brass);
+}
+
+::selection {
+  background: var(--brass);
+  color: var(--stone);
+}
+
+/* ——— focus ——— */
+:focus-visible {
+  outline: 3px solid var(--limestone);
+  outline-offset: 2px;
+}
+
+/* ——— skip link ——— */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 500;
+  background: var(--limestone);
+  color: var(--void);
+  font-family: var(--font-mono), monospace;
+  font-size: var(--text-xs);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding: 0.75rem 1.25rem;
+  transition: top 200ms ease;
+}
+.skip-link:focus-visible {
+  top: 1rem;
+}
+
+/* ——— custom cursor active: hide native on interactive ——— */
+@media (pointer: fine) {
+  .cursor-active,
+  .cursor-active a,
+  .cursor-active button,
+  .cursor-active [role="button"],
+  .cursor-active input,
+  .cursor-active textarea,
+  .cursor-active select,
+  .cursor-active label {
+    cursor: none;
+  }
+}
+
+/* ——— keyframes ——— */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes mandala-rotate {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes scroll-dot {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(32px);
+    opacity: 0;
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-marquee {
+  animation: marquee var(--marquee-duration, 36s) linear infinite;
+}
+.marquee-group:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+.animate-mandala {
+  animation: mandala-rotate 180s linear infinite;
+}
+
+.animate-scroll-dot {
+  animation: scroll-dot 2.2s var(--ease-smooth) infinite;
+}
+
+.animate-caret {
+  animation: caret-blink 1.1s step-end infinite;
+}
+
+/* ——— card border trace (clip-path reveal, bottom → top) ——— */
+.border-trace {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--limestone);
+  pointer-events: none;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 500ms var(--ease-smooth);
+}
+.group:hover .border-trace,
+.group:focus-within .border-trace {
+  clip-path: inset(0% 0 0 0);
+}
+
+/* ——— outline button fill sweep ——— */
+.btn-sweep {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.btn-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--limestone);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 400ms var(--ease-drama);
+  z-index: -1;
+}
+.btn-sweep:hover::before,
+.btn-sweep:focus-visible::before {
+  transform: scaleX(1);
+}
+
+/* ——— contact form underline ——— */
+.field-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 1px;
+  width: 100%;
+  background: var(--limestone);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 450ms var(--ease-drama);
+}
+.field:focus-within .field-line {
+  transform: scaleX(1);
+}
+
+/* ——— masonry columns for the projects index ——— */
+.masonry {
+  columns: 1;
+  column-gap: 2px;
+}
+@media (min-width: 768px) {
+  .masonry {
+    columns: 2;
+  }
+}
+@media (min-width: 1024px) {
+  .masonry {
+    columns: 3;
+  }
+}
+.masonry > * {
+  break-inside: avoid;
+  margin-bottom: 2px;
+}
+
+/* ——— reduced motion: collapse all motion to short fades ——— */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.2s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.2s !important;
+    scroll-behavior: auto !important;
   }
 }
